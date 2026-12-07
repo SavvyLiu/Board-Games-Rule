@@ -1,18 +1,60 @@
-# Build and Release Folders
-bin-debug/
-bin-release/
-[Oo]bj/
+## Visual Studio user-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
 [Bb]in/
+[Oo]bj/
+[Ll]og/
 
-# Other files and folders
-.settings/
+## Visual Studio cache
+.vs/
 
-# Executables
-*.swf
-*.air
-*.ipa
-*.apk
+## .NET Core
+project.lock.json
+project.fragment.lock.json
+artifacts/
 
-# Project files, i.e. `.project`, `.actionScriptProperties` and `.flexProperties`
-# should NOT be excluded as they contain compiler settings and other important
-# information for Eclipse / Flash Builder.
+## Test results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+
+## NuGet packages
+*.nupkg
+**/packages/*
+!**/packages/build/
+
+## Files built by Visual Studio
+*_i.c
+*_p.c
+*.obj
+*.pdb
+*.pch
+*.tmp
+*.log
+
+## ReSharper
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+## Rider / JetBrains
+.idea/
+
+## Azure publish settings
+*.publishsettings
+*.pubxml
+
+## Others
+*.cache
+*.dbmdl
+*.bak
+*.swp
+*.DS_Store
+Thumbs.db
