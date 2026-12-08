@@ -1,120 +1,14 @@
-﻿@model Question
-
-@{
-	int titleSize = 45;
-	string title;
-	if (Model.Header.Length <= titleSize) title = Model.Header;
-	else title = Model.Header.Substring(titleSize) + "...?";
-	ViewData["Title"] = title;
-
-	// Helper for front end
-	string rulebookUrl = Model.Game.RulebookUrl;
-}
-
-<strong>Game: @Model.Game.Title</strong>
-
-<h3>@Model.Header</h3>
-<span id="question-user">User: @Model.Username</span>
-<span id="question-body">@Html.Raw(Model.Body)</span>
-<span id="question-vote-banner">Upvote Count: <span id="question-upvotes">@Model.UpvoteCount</span></span>
-<button id="question-upvote-btn" onclick="upvoteQuestion()">Upvote</button>
-<button id="question-downvote-btn" onclick="downvoteQuestion()">Downvote</button>
-<hr />
-
-<a href="@Url.Action("Answer", "Create", new {questionId = Model.QuestionId})">Answer the Question</a>
-
-<h4>@Model.Answers.Count() Answers</h4>
-
-@foreach(Answer answer in Model.Answers)
-{
-	int id = answer.AnswerId;
-	<div id="answer-@id">
-		<span id="answer-@id-user">User: @answer.Username</span>
-		<span id="answer-@id">@Html.Raw(answer.Content)</span>
-		<span id="answer-@id-vote-banner">Upvote Count: <span id="answer-@id-upvotes">@answer.UpvoteCount</span></span>
-		<button id="answer-@id-upvote-btn" onclick="upvoteAnswer(@id)">Upvote</button>
-		<button id="answer-@id-downvote-btn" onclick="downvoteAnswer(@id)">Downvote</button>
-	</div>
-}
-
+@model Question
+@{ ViewData["Title"] = Model.Header; }
+<a class="back" asp-controller="Game" asp-action="Index" asp-route-name="@Model.Game.Title">← Back to @Model.Game.Title questions</a>
+<div class="eyebrow">@Model.Game.Title / Discussion</div>
+<section class="question-detail"><span class="tag">Question</span><h1>@Model.Header</h1><p>@Model.Body</p><div class="split"><span class="meta">Asked by @Model.Username</span><span class="meta">▲ <span id="question-upvotes">@Model.UpvoteCount</span> votes</span></div><div class="actions"><button class="btn btn-secondary btn-small" onclick="voteQuestion(true)">▲ Upvote</button><button class="btn btn-secondary btn-small" onclick="voteQuestion(false)">▼ Downvote</button></div></section>
+<div class="answers-title"><h2>Community answers</h2>@if (!Model.Answers.Any()) { <span class="status">Awaiting reply</span> } else { <span class="status answered">@Model.Answers.Count replies</span> }</div>
+<div class="answers">@foreach (var a in Model.Answers) {
+<article class="card card-pad answer-card house"><div class="answer-head"><span class="tag tag-house">Community response</span><span class="meta">@a.Username</span></div><p>@a.Content</p><span class="meta">▲ <span id="answer-@a.AnswerId-upvotes">@a.UpvoteCount</span> helpful votes</span><div class="actions"><button class="btn btn-secondary btn-small" type="button" onclick="voteAnswer(@a.AnswerId,true)">▲</button><button class="btn btn-secondary btn-small" type="button" onclick="voteAnswer(@a.AnswerId,false)">▼</button></div></article>
+}</div>
+<p><a class="source-link" href="@Model.Game.RulebookUrl" target="_blank" rel="noopener noreferrer">📖 Read the rulebook ↗</a></p><a class="btn btn-primary" asp-controller="Create" asp-action="Answer" asp-route-questionId="@Model.QuestionId">Post an answer</a>
 <script>
-	async function upvoteQuestion() {
-		const upvoteButtonEl = document.getElementById('question-upvote-btn');
-		if (!upvoteButtonEl) return;
-		upvoteButtonEl.disabled = true;
-
-		try {
-			const response = await fetch('/Question/UpvoteQuestion?questionId=@Model.QuestionId');
-			if (!response) return;
-			const questionUpvoteCountEl = document.getElementById('question-upvotes');
-			if (!questionUpvoteCountEl) return;
-			const responseJson = await response.json();
-			if (!response) return;
-			questionUpvoteCountEl.textContent = responseJson.upvotes.toLocaleString();
-		}
-		finally {
-			
-		}
-		
-	}
-
-	async function downvoteQuestion() {
-		const downvoteButtonEl = document.getElementById('question-downvote-btn');
-		if (!downvoteButtonEl) return;
-		downvoteButtonEl.disabled = true;
-
-		try {
-			const response = await fetch('/Question/DownvoteQuestion?questionId=@Model.QuestionId');
-			if (!response) return;
-			const questionUpvoteCountEl = document.getElementById('question-upvotes');
-			if (!questionUpvoteCountEl) return;
-			const responseJson = await response.json();
-			if (!response) return;
-			questionUpvoteCountEl.textContent = responseJson.upvotes.toLocaleString();
-		}
-		finally {
-			
-		}
-		
-	}
-
-	async function upvoteAnswer(id) {
-		const upvoteButtonEl = document.getElementById(`answer-${id}-upvote-btn`);
-		if (!upvoteButtonEl) return;
-		upvoteButtonEl.disabled = true;
-
-		try {
-			const response = await fetch(`/Question/UpvoteAnswer?answerId=${id}`);
-			if (!response) return;
-			const answerUpvoteCountEl = document.getElementById(`answer-${id}-upvotes`);
-			if (!answerUpvoteCountEl) return;
-			const responseJson = await response.json();
-			if (!response) return;
-			answerUpvoteCountEl.textContent = responseJson.upvotes.toLocaleString();
-		}
-		finally {
-			
-		}
-		
-	}
-
-	async function downvoteAnswer(id) {
-		const downvoteButtonEl = document.getElementById(`answer-${id}-downvote-btn`);
-		if (!downvoteButtonEl) return;
-		downvoteButtonEl.disabled = true;
-
-		try {
-			const response = await fetch(`/Question/DownvoteAnswer?answerId=${id}`);
-			if (!response) return;
-			const answerUpvoteCountEl = document.getElementById(`answer-${id}-upvotes`);
-			if (!answerUpvoteCountEl) return;
-			const responseJson = await response.json();
-			if (!response) return;
-			answerUpvoteCountEl.textContent = responseJson.upvotes.toLocaleString();
-		}
-		finally {
-			
-		}
-		
-	}
+async function voteQuestion(up) { try { const r=await fetch('/Question/'+(up?'UpvoteQuestion':'DownvoteQuestion')+'?questionId=@Model.QuestionId');if(r.ok){const v=await r.json();document.getElementById('question-upvotes').textContent=v.upvotes;} }catch(e){console.error(e);} }
+async function voteAnswer(id,up) {try {const r=await fetch('/Question/'+(up?'UpvoteAnswer':'DownvoteAnswer')+'?answerId='+id);if(r.ok){const v=await r.json();document.getElementById('answer-'+id+'-upvotes').textContent=v.upvotes;}}catch(e){console.error(e);} }
 </script>
