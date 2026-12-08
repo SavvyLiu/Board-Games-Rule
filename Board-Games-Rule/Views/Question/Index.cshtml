@@ -1,0 +1,120 @@
+﻿@model Question
+
+@{
+	int titleSize = 45;
+	string title;
+	if (Model.Header.Length <= titleSize) title = Model.Header;
+	else title = Model.Header.Substring(titleSize) + "...?";
+	ViewData["Title"] = title;
+
+	// Helper for front end
+	string rulebookUrl = Model.Game.RulebookUrl;
+}
+
+<strong>Game: @Model.Game.Title</strong>
+
+<h3>@Model.Header</h3>
+<span id="question-user">User: @Model.Username</span>
+<span id="question-body">@Html.Raw(Model.Body)</span>
+<span id="question-vote-banner">Upvote Count: <span id="question-upvotes">@Model.UpvoteCount</span></span>
+<button id="question-upvote-btn" onclick="upvoteQuestion()">Upvote</button>
+<button id="question-downvote-btn" onclick="downvoteQuestion()">Downvote</button>
+<hr />
+
+<a href="@Url.Action("Answer", "Create", new {questionId = Model.QuestionId})">Answer the Question</a>
+
+<h4>@Model.Answers.Count() Answers</h4>
+
+@foreach(Answer answer in Model.Answers)
+{
+	int id = answer.AnswerId;
+	<div id="answer-@id">
+		<span id="answer-@id-user">User: @answer.Username</span>
+		<span id="answer-@id">@Html.Raw(answer.Content)</span>
+		<span id="answer-@id-vote-banner">Upvote Count: <span id="answer-@id-upvotes">@answer.UpvoteCount</span></span>
+		<button id="answer-@id-upvote-btn" onclick="upvoteAnswer(@id)">Upvote</button>
+		<button id="answer-@id-downvote-btn" onclick="downvoteAnswer(@id)">Downvote</button>
+	</div>
+}
+
+<script>
+	async function upvoteQuestion() {
+		const upvoteButtonEl = document.getElementById('question-upvote-btn');
+		if (!upvoteButtonEl) return;
+		upvoteButtonEl.disabled = true;
+
+		try {
+			const response = await fetch('/Question/UpvoteQuestion?questionId=@Model.QuestionId');
+			if (!response) return;
+			const questionUpvoteCountEl = document.getElementById('question-upvotes');
+			if (!questionUpvoteCountEl) return;
+			const responseJson = await response.json();
+			if (!response) return;
+			questionUpvoteCountEl.textContent = responseJson.upvotes.toLocaleString();
+		}
+		finally {
+			
+		}
+		
+	}
+
+	async function downvoteQuestion() {
+		const downvoteButtonEl = document.getElementById('question-downvote-btn');
+		if (!downvoteButtonEl) return;
+		downvoteButtonEl.disabled = true;
+
+		try {
+			const response = await fetch('/Question/DownvoteQuestion?questionId=@Model.QuestionId');
+			if (!response) return;
+			const questionUpvoteCountEl = document.getElementById('question-upvotes');
+			if (!questionUpvoteCountEl) return;
+			const responseJson = await response.json();
+			if (!response) return;
+			questionUpvoteCountEl.textContent = responseJson.upvotes.toLocaleString();
+		}
+		finally {
+			
+		}
+		
+	}
+
+	async function upvoteAnswer(id) {
+		const upvoteButtonEl = document.getElementById(`answer-${id}-upvote-btn`);
+		if (!upvoteButtonEl) return;
+		upvoteButtonEl.disabled = true;
+
+		try {
+			const response = await fetch(`/Question/UpvoteAnswer?answerId=${id}`);
+			if (!response) return;
+			const answerUpvoteCountEl = document.getElementById(`answer-${id}-upvotes`);
+			if (!answerUpvoteCountEl) return;
+			const responseJson = await response.json();
+			if (!response) return;
+			answerUpvoteCountEl.textContent = responseJson.upvotes.toLocaleString();
+		}
+		finally {
+			
+		}
+		
+	}
+
+	async function downvoteAnswer(id) {
+		const downvoteButtonEl = document.getElementById(`answer-${id}-downvote-btn`);
+		if (!downvoteButtonEl) return;
+		downvoteButtonEl.disabled = true;
+
+		try {
+			const response = await fetch(`/Question/DownvoteAnswer?answerId=${id}`);
+			if (!response) return;
+			const answerUpvoteCountEl = document.getElementById(`answer-${id}-upvotes`);
+			if (!answerUpvoteCountEl) return;
+			const responseJson = await response.json();
+			if (!response) return;
+			answerUpvoteCountEl.textContent = responseJson.upvotes.toLocaleString();
+		}
+		finally {
+			
+		}
+		
+	}
+</script>
