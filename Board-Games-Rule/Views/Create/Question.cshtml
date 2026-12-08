@@ -1,30 +1,4 @@
-﻿@model Game
-
-@{
-	ViewData["Title"] = $"Ask New Question for {Model.Title}";
-}
-
-<h3>@ViewData["Title"]</h3>
-
-<form asp-action="PostQuestion" asp-controller="Submit" method="post">
-    @Html.AntiForgeryToken()
-
-    <input type="hidden" name="gameName" value="@Model.Title" />
-
-    <div class="mb-3">
-        <label for="username" class="form-label">Username</label>
-        <input id="username" name="username" type="text" class="form-control" required />
-    </div>
-
-    <div class="mb-3">
-        <label for="header" class="form-label">Header</label>
-        <input id="header" name="header" type="text" class="form-control" required />
-    </div>
-
-    <div class="mb-3">
-        <label for="body" class="form-label">Body</label>
-        <textarea id="body" name="body" class="form-control" rows="5"></textarea>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Submit</button>
-</form>
+@model Game
+@{ ViewData["Title"] = "Ask a question"; }
+<a class="back" asp-controller="Game" asp-action="Index" asp-route-name="@Model.Title">← Back to @Model.Title questions</a><div class="eyebrow">@Model.Title / New question</div><h1 class="page-title">Ask the community</h1><p class="lead">Describe the rule you're unsure about. You are asking about <strong>@Model.Title</strong>.</p>
+<form class="card card-pad form-grid" asp-controller="Submit" asp-action="PostQuestion" method="post">@Html.AntiForgeryToken()<input type="hidden" name="gameName" value="@Model.Title"/><div><label class="label" for="header">Question title</label><input class="field" id="header" name="header" maxlength="140" required/></div><div><label class="label" for="body">Explain your situation</label><textarea class="field" id="body" name="body" rows="7" required></textarea></div><div><label class="label" for="username">Display name</label><input class="field" id="username" name="username" maxlength="32" required/></div><button class="btn btn-primary" type="submit">Post question</button></form>

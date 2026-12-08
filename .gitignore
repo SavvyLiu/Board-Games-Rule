@@ -58,3 +58,7 @@ _ReSharper*/
 *.swp
 *.DS_Store
 Thumbs.db
+
+**/bgr-demo.db
+**/bgr-demo.db-shm
+**/bgr-demo.db-wal
