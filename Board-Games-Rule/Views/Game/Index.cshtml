@@ -1,0 +1,62 @@
+﻿@model GameViewModel
+
+@{
+	ViewData["Title"] = Model.Title;
+}
+
+<img src="~/@Model.ImagePath" width="400" height="400" />
+<strong>@Model.Title</strong>
+<br /><hr>
+
+<h3>Questions</h3>
+<br />
+<a href="@Url.Action("Question", "Create", new {gameName = @Model.Title})">Ask a Question</a>
+
+<table>
+	<thead>
+		<tr>
+			<th>User</th>
+			<th>Question</th>
+			<th>No. Upvotes</th>
+		</tr>
+	</thead>
+	<tbody>
+		@foreach(Question question in Model.Questions)
+		{
+			<tr>
+				<td>@question.Username</td>
+				<td><a href="@Url.Action("Index", "Question", new { questionId = question.QuestionId })">@question.Header</a></td>
+				<td>@question.UpvoteCount</td>
+			</tr>
+		}
+	</tbody>
+</table>
+
+<br /><hr />
+
+<h3>Ratings</h3>
+<strong>Overall Rating: @Model.AverageRating / 5</strong> <br />
+<a href="@Url.Action("Rating", "Create", new { gameName = @Model.Title })">Rate the Game</a>
+
+<br /><br />
+
+<table>
+	<thead>
+		<tr>
+			<th>Rating</th>
+			<th>Comment</th>
+		</tr>
+	</thead>
+	<tbody>
+		@foreach(Rating rating in Model.Ratings)
+		{
+			<tr>
+				<td>@rating.Grade</td>
+				<td>@rating.Comment</td>
+			</tr>
+		}
+	</tbody>
+</table>
+
+
+	

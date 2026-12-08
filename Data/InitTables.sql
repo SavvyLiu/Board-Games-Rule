@@ -10,42 +10,42 @@ GO
 
 CREATE TABLE Games (
 	GameID INT IDENTITY(1,1) PRIMARY KEY,
-	Title VARCHAR(64),
-	ImagePath VARCHAR(64),
-	RulebookUrl VARCHAR(256)
+	Title VARCHAR(64) UNIQUE NOT NULL,
+	ImagePath VARCHAR(64) NOT NULL,
+	RulebookUrl VARCHAR(256) NOT NULL
 )
 
 CREATE TABLE Questions (
 	QuestionID INT IDENTITY (1,1) PRIMARY KEY,
-	GameID INT REFERENCES Games(GameID) ON DELETE CASCADE,
-	Username VARCHAR(32),
-	Header VARCHAR(256),
-	Body VARCHAR(2048),
-	UpvoteCount INT,
+	GameID INT NOT NULL REFERENCES Games(GameID) ON DELETE CASCADE,
+	Username VARCHAR(32) NOT NULL,
+	Header VARCHAR(256) NOT NULL,
+	Body VARCHAR(2048) NOT NULL,
+	UpvoteCount INT NOT NULL,
 	
 )
 
 CREATE TABLE Answers (
 	AnswerID INT IDENTITY(1, 1) PRIMARY KEY,
-	QuestionID INT REFERENCES Questions(QuestionID) ON DELETE CASCADE,
-	Username VARCHAR(32),
-	Content VARCHAR(MAX),
-	UpvoteCount INT
+	QuestionID INT NOT NULL REFERENCES Questions(QuestionID) ON DELETE CASCADE,
+	Username VARCHAR(32) NOT NULL,
+	Content VARCHAR(4096) NOT NULL,
+	UpvoteCount INT NOT NULL
 )
 
 CREATE TABLE Ratings (
 	RatingID INT IDENTITY(1, 1) PRIMARY KEY,
-	GameID INT REFERENCES Games(GameID) ON DELETE CASCADE,
-	Grade TINYINT,
-	Comment VARCHAR(2048),
+	GameID INT NOT NULL REFERENCES Games(GameID) ON DELETE CASCADE,
+	Grade TINYINT NOT NULL,
+	Comment VARCHAR(2048) NOT NULL,
 	CONSTRAINT Grade CHECK (Grade >= 1 AND Grade <= 5)
 )
 
 INSERT INTO Games (Title, ImagePath, RulebookUrl) VALUES
-	('Catan', 'images/catan-logo.png', 'https://www.catan.com/sites/default/files/2021-06/catan_base_rules_2020_200707.pdf'),
-	('Trio', 'images/trio-logo.png', 'https://board-game-rules.com/wp-content/uploads/2025/01/trio_Official-Rules.pdf'),
-	('Uno', 'images/uno-logo.png', 'https://unorules.net/wp-content/uploads/2024/08/Uno-rules-PDF-white-background.pdf'),
-	('Wingspan', 'images/wingspan-logo.png', 'https://board-game-rules.com/wp-content/uploads/2025/01/wingspan_Official-Rules.pdf')
+	('Catan', 'images/catan-logo.jpg', 'https://www.catan.com/sites/default/files/2021-06/catan_base_rules_2020_200707.pdf'),
+	('Trio', 'images/trio-logo.jpg', 'https://board-game-rules.com/wp-content/uploads/2025/01/trio_Official-Rules.pdf'),
+	('Uno', 'images/uno-logo.jpg', 'https://unorules.net/wp-content/uploads/2024/08/Uno-rules-PDF-white-background.pdf'),
+	('Wingspan', 'images/wingspan-logo.jpg', 'https://board-game-rules.com/wp-content/uploads/2025/01/wingspan_Official-Rules.pdf')
 
 
 INSERT INTO Questions(GameID, Username, Header, Body, UpvoteCount) VALUES 

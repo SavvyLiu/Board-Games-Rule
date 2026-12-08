@@ -7,11 +7,11 @@ public partial class Game
 {
     public int GameId { get; set; }
 
-    public string? Title { get; set; }
+    public string Title { get; set; } = "";
 
-    public string? ImagePath { get; set; }
+    public string ImagePath { get; set; } = "";
 
-    public string? RulebookUrl { get; set; }
+    public string RulebookUrl { get; set; } = "";
 
     public virtual ICollection<Question> Questions { get; set; } = new List<Question>();
 
