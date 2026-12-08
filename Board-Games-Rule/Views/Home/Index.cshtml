@@ -1,8 +1,12 @@
-﻿@{
+﻿@model HomeViewModel
+
+@{
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@foreach (Game game in Model.Games)
+{
+    <img src="~/@game.ImagePath" height="400" width="400" />
+    <a href="@Url.Action("Index", "Game", new {name = game.Title})">@game.Title</a>
+    <br /><br />
+}

@@ -1,0 +1,40 @@
+﻿@model Game
+
+@{
+	ViewData["Title"] = "Rate " + Model.Title;
+}
+
+<h3>@ViewData["Title"]</h3>
+
+<form asp-action="PostRating" asp-controller="Submit" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="gameName" value="@Model.Title" />
+
+    <fieldset class="mb-3">
+        <legend class="form-label">Star Rating (1 to 5)</legend>
+        <div class="d-flex gap-3">
+            @for (byte star = 1; star <= 5; star++)
+            {
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="radio"
+                           name="grade"
+                           id="grade-@star"
+                           value="@star"
+                           required />
+                    <label class="form-check-label" for="grade-@star">
+                        @star @(star == 1 ? "Star" : "Stars")
+                    </label>
+                </div>
+            }
+        </div>
+    </fieldset>
+
+    <div class="mb-3">
+        <label for="comment" class="form-label">Comment</label>
+        <textarea id="comment" name="comment" class="form-control" rows="4" required></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit Rating</button>
+</form>

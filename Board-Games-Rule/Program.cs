@@ -1,9 +1,18 @@
-var builder = WebApplication.CreateBuilder(args);
+using Board_Games_Rule.Data;
+using Microsoft.EntityFrameworkCore;
+
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+
+string michaelConnString = builder.Configuration.GetConnectionString("Michael") 
+    ?? throw new InvalidOperationException("Michael's connection string not found");
+
+builder.Services.AddDbContext<BgrMainContext>(options => options.UseSqlServer(michaelConnString));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-var app = builder.Build();
+
+WebApplication app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

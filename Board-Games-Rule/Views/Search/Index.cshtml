@@ -1,0 +1,37 @@
+﻿@model SearchViewModel
+
+@{
+	ViewData["Title"] = $"Search Results for: {Model.Query}";
+}
+
+<h2>Results for @Model.Query</h2>
+<hr />
+
+<h3>Games</h3>
+<ul>
+	@foreach (Game game in Model.Games)
+	{
+		<li><a href="@Url.Action("Index", "Game", new { name = game.Title })">@game.Title</a></li>
+	}
+</ul>
+<hr />
+
+<h3>Questions</h3>
+<table>
+	<thead>
+		<tr>
+			<th>Game</th>
+			<th>Question</th>
+		</tr>
+	</thead>
+	<tbody>
+		@foreach (Question question in Model.Questions)
+		{
+			string gameTitle = question.Game.Title;
+			<tr>
+				<td><a href="@Url.Action("Index", "Game", new { name = gameTitle})">@gameTitle</a></td>
+				<td><a href="@Url.Action("Index", "Question", new { questionId = question.QuestionId })">@question.Header</a></td>
+			</tr>
+		}
+	</tbody>
+</table>
