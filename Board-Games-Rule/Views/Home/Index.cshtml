@@ -1,8 +1,1 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@{ViewData["Title"]="Find a game";}<section class="intro-panel"><div class="eyebrow">Made for game night</div><h1 class="page-title">Every rule, <em>a clearer answer.</em></h1><p class="lead">Find your game, settle the debate, and get back to playing. Your next great game night starts here.</p></section><label class="label" for="game-search">Search games</label><div class="search"><input id="game-search" data-game-filter aria-label="Search games" placeholder="Search games like UNO or Catan..." type="search"/><button class="btn btn-primary" type="button">Search</button></div><div class="section-heading"><h2>Explore games</h2><span class="meta">Choose a game to view discussions</span></div><div class="game-grid">@foreach(var game in new[]{("Catan","cover-catan"),("Trio","cover-trio"),("UNO","cover-uno"),("Wingspan","cover-wingspan")}){<a class="game-tile card" data-game-name="@game.Item1.ToLowerInvariant()" asp-controller="Game" asp-action="Details" asp-route-id="3"><span class="game-cover @game.Item2">@game.Item1</span><span class="tile-bottom">@game.Item1<span class="arrow">↗</span></span></a>}</div><p class="help">Other game listings are illustrative until the team connects its game database.</p>
