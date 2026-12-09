@@ -1,14 +1,94 @@
-@model Question
-@{ ViewData["Title"] = Model.Header; }
-<a class="back" asp-controller="Game" asp-action="Index" asp-route-name="@Model.Game.Title">← Back to @Model.Game.Title questions</a>
-<div class="eyebrow">@Model.Game.Title / Discussion</div>
-<section class="question-detail"><span class="tag">Question</span><h1>@Model.Header</h1><p>@Model.Body</p><div class="split"><span class="meta">Asked by @Model.Username</span><span class="meta">▲ <span id="question-upvotes">@Model.UpvoteCount</span> votes</span></div><div class="actions"><button class="btn btn-secondary btn-small" onclick="voteQuestion(true)">▲ Upvote</button><button class="btn btn-secondary btn-small" onclick="voteQuestion(false)">▼ Downvote</button></div></section>
-<div class="answers-title"><h2>Community answers</h2>@if (!Model.Answers.Any()) { <span class="status">Awaiting reply</span> } else { <span class="status answered">@Model.Answers.Count replies</span> }</div>
-<div class="answers">@foreach (var a in Model.Answers) {
-<article class="card card-pad answer-card house"><div class="answer-head"><span class="tag tag-house">Community response</span><span class="meta">@a.Username</span></div><p>@a.Content</p><span class="meta">▲ <span id="answer-@a.AnswerId-upvotes">@a.UpvoteCount</span> helpful votes</span><div class="actions"><button class="btn btn-secondary btn-small" type="button" onclick="voteAnswer(@a.AnswerId,true)">▲</button><button class="btn btn-secondary btn-small" type="button" onclick="voteAnswer(@a.AnswerId,false)">▼</button></div></article>
-}</div>
-<p><a class="source-link" href="@Model.Game.RulebookUrl" target="_blank" rel="noopener noreferrer">📖 Read the rulebook ↗</a></p><a class="btn btn-primary" asp-controller="Create" asp-action="Answer" asp-route-questionId="@Model.QuestionId">Post an answer</a>
-<script>
-async function voteQuestion(up) { try { const r=await fetch('/Question/'+(up?'UpvoteQuestion':'DownvoteQuestion')+'?questionId=@Model.QuestionId');if(r.ok){const v=await r.json();document.getElementById('question-upvotes').textContent=v.upvotes;} }catch(e){console.error(e);} }
-async function voteAnswer(id,up) {try {const r=await fetch('/Question/'+(up?'UpvoteAnswer':'DownvoteAnswer')+'?answerId='+id);if(r.ok){const v=await r.json();document.getElementById('answer-'+id+'-upvotes').textContent=v.upvotes;}}catch(e){console.error(e);} }
-</script>
+@model AnswerThreadViewModel
+@{
+    var question = Model.Question;
+    var replyCount = Model.Replies.Count;
+    ViewData["Title"] = question.Header;
+}
+
+<div class="answer-thread" data-answer-thread>
+    <a class="back" asp-controller="Game" asp-action="Index" asp-route-name="@question.Game.Title">
+        ← Back to @question.Game.Title questions
+    </a>
+    <div class="eyebrow">@question.Game.Title / Discussion</div>
+
+    <section class="question-detail" aria-labelledby="thread-title">
+        <span class="tag">Question</span>
+        <h1 id="thread-title">@question.Header</h1>
+        <p>@question.Body</p>
+        <span class="meta">Asked by @question.Username</span>
+        <div class="thread-votes" data-thread-votes>
+            <span class="meta" role="status"><span data-vote-count>@question.UpvoteCount</span> votes</span>
+            <div class="actions">
+                <button class="btn btn-secondary btn-small" type="button" aria-label="Upvote question"
+                        data-vote-url="@Url.Action("UpvoteQuestion", new { questionId = question.QuestionId })">Upvote</button>
+                <button class="btn btn-secondary btn-small" type="button" aria-label="Downvote question"
+                        data-vote-url="@Url.Action("DownvoteQuestion", new { questionId = question.QuestionId })">Downvote</button>
+            </div>
+            <span class="thread-vote-error" role="alert" hidden>Vote could not be saved. Try again.</span>
+        </div>
+    </section>
+
+    <section aria-labelledby="replies-title">
+        <div class="answers-title">
+            <h2 id="replies-title">Community answers</h2>
+            @if (replyCount == 0)
+            {
+                <span class="status">Awaiting reply</span>
+            }
+            else
+            {
+                <span class="status answered">@replyCount @(replyCount == 1 ? "reply" : "replies")</span>
+            }
+        </div>
+
+        <div class="answers">
+            @foreach (var reply in Model.Replies)
+            {
+                var answer = reply.Answer;
+                var citation = reply.Citation;
+                var kind = reply.IsHouseRule ? "house" : citation is null ? "" : "official";
+                var badge = reply.IsHouseRule ? "House rule" : citation is null ? "Player interpretation"
+                    : citation.IsMattel ? "Official rulebook cited" : "Rulebook cited";
+                <article class="card card-pad answer-card @kind" aria-label="Answer by @answer.Username">
+                    <div class="answer-head">
+                        <span class="tag @(kind.Length > 0 ? $"tag-{kind}" : "")">@badge</span>
+                        <span class="meta">@answer.Username</span>
+                    </div>
+                    @if (reply.Text.Length > 0)
+                    {
+                        <p class="reply-text">@reply.Text</p>
+                    }
+                    @if (citation is not null)
+                    {
+                        var sourceName = citation.IsMattel ? $"Mattel {question.Game.Title.ToUpperInvariant()} rulebook" : $"{question.Game.Title} rulebook";
+                        <a class="reply-source" href="@citation.Url.AbsoluteUri" target="_blank" rel="noopener noreferrer">
+                            <span>@sourceName@(citation.Page is int page ? $" · page {page}" : "")</span>
+                            <span aria-hidden="true">↗</span>
+                        </a>
+                    }
+                    <div class="thread-votes" data-thread-votes>
+                        <span class="meta" role="status"><span data-vote-count>@answer.UpvoteCount</span> helpful votes</span>
+                        <div class="actions">
+                            <button class="btn btn-secondary btn-small" type="button" aria-label="Upvote answer by @answer.Username"
+                                    data-vote-url="@Url.Action("UpvoteAnswer", new { answerId = answer.AnswerId })">Upvote</button>
+                            <button class="btn btn-secondary btn-small" type="button" aria-label="Downvote answer by @answer.Username"
+                                    data-vote-url="@Url.Action("DownvoteAnswer", new { answerId = answer.AnswerId })">Downvote</button>
+                        </div>
+                        <span class="thread-vote-error" role="alert" hidden>Vote could not be saved. Try again.</span>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+
+    <div class="actions thread-actions">
+        <a class="source-link" href="@question.Game.RulebookUrl" target="_blank" rel="noopener noreferrer">
+            Browse the @question.Game.Title rulebook <span aria-hidden="true">↗</span>
+        </a>
+        <a class="btn btn-primary" asp-controller="Create" asp-action="Answer" asp-route-questionId="@question.QuestionId">Post an answer</a>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/thread-votes.js" asp-append-version="true"></script>
+}

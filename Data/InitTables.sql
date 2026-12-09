@@ -44,7 +44,7 @@ CREATE TABLE Ratings (
 INSERT INTO Games (Title, ImagePath, RulebookUrl) VALUES
 	('Catan', 'images/catan-logo.jpg', 'https://www.catan.com/sites/default/files/2021-06/catan_base_rules_2020_200707.pdf'),
 	('Trio', 'images/trio-logo.jpg', 'https://board-game-rules.com/wp-content/uploads/2025/01/trio_Official-Rules.pdf'),
-	('Uno', 'images/uno-logo.jpg', 'https://unorules.net/wp-content/uploads/2024/08/Uno-rules-PDF-white-background.pdf'),
+	('Uno', 'images/uno-logo.jpg', 'https://service.mattel.com/instruction_sheets/W2085-Eng.pdf'),
 	('Wingspan', 'images/wingspan-logo.jpg', 'https://board-game-rules.com/wp-content/uploads/2025/01/wingspan_Official-Rules.pdf')
 
 
@@ -53,8 +53,8 @@ INSERT INTO Questions(GameID, Username, Header, Body, UpvoteCount) VALUES
 	(3, 'Emily A.', 'Can I stack a draw two on another draw two?', 'I''ve heard you can but idk. Please lmk.', 4)
 
 INSERT INTO Answers(QuestionID, Username, Content, UpvoteCount) VALUES
-	(2, 'Jamie K.', 'We play another +2 and pass four cards to the next person. That''s how my group plays', 10),
-	(2, 'Morgan T.', 'Draw two cards and skip your turn. <a href=https://unorules.net/wp-content/uploads/2024/08/Uno-rules-PDF-white-background.pdf#page=3>The rules</a> say: "Draw Two card – When you play this card, the next player must draw 2 cards and miss their turn."', 15)
+	(2, 'Jamie K.', 'House rule: Our group lets the next player stack another Draw Two if everyone agrees before the game.', 10),
+	(2, 'Morgan T.', 'The next player draws two cards and loses their turn, so they can''t stack another Draw Two in response. https://service.mattel.com/instruction_sheets/W2085-Eng.pdf#page=2', 15)
 
 INSERT INTO Ratings(GameID, Grade, Comment) VALUES
 	(3, 5, 'Love it! My young children are always eager to play!'),
