@@ -1,5 +1,6 @@
 using Board_Games_Rule.Data;
 using Board_Games_Rule.Models.Tables;
+using Board_Games_Rule.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +10,8 @@ if (sqliteDemo)
 else
     builder.Services.AddDbContext<BgrMainContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("Michael")));
 builder.Services.AddControllersWithViews();
+builder.Services.AddDataProtection();
+builder.Services.AddSingleton<PrototypeVotes>();
 var app = builder.Build();
 if (sqliteDemo)
 {
