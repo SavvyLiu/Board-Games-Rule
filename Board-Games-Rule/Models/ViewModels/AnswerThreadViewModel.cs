@@ -9,7 +9,8 @@ public sealed record AnswerThreadViewModel(Question Question, IReadOnlyList<Thre
     public static AnswerThreadViewModel FromQuestion(Question question)
     {
         var replies = question.Answers
-            .OrderBy(answer => answer.AnswerId)
+            .OrderByDescending(answer => answer.UpvoteCount)
+            .ThenBy(answer => answer.AnswerId)
             .Select(answer => ThreadReply.FromAnswer(answer, question.Game.RulebookUrl))
             .ToArray();
         return new(question, replies);

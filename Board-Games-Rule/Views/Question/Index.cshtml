@@ -2,6 +2,7 @@
 @using Board_Games_Rule.Services
 @{
     var question = Model.Question;
+    var gameName = question.Game.Title.Equals("Uno", StringComparison.OrdinalIgnoreCase) ? "UNO" : question.Game.Title;
     var replyCount = Model.Replies.Count;
     var questionVote = ViewData["QuestionVote"] is VoteSelection selectedVote ? selectedVote : VoteSelection.None;
     var answerVotes = ViewData["AnswerVotes"] as IReadOnlyDictionary<int, VoteSelection>;
@@ -10,9 +11,9 @@
 
 <div class="answer-thread" data-answer-thread>
     <a class="back" asp-controller="Game" asp-action="Index" asp-route-name="@question.Game.Title">
-        ← Back to @question.Game.Title questions
+        ← Back to @gameName questions
     </a>
-    <div class="eyebrow">@question.Game.Title / Discussion</div>
+    <div class="eyebrow">@gameName / Discussion</div>
 
     <section class="question-detail" aria-labelledby="thread-title">
         <span class="tag">Question</span>
@@ -24,10 +25,10 @@
             <div class="actions">
                 <button class="btn btn-secondary btn-small" type="button" aria-label="Upvote question"
                         aria-pressed="@(questionVote == VoteSelection.Up ? "true" : "false")" data-vote-choice="1"
-                        data-vote-url="@Url.Action("UpvoteQuestion", new { questionId = question.QuestionId })">Upvote</button>
+                        data-vote-url="@Url.Action("UpvoteQuestion", new { questionId = question.QuestionId })"><span aria-hidden="true">▲</span> Upvote</button>
                 <button class="btn btn-secondary btn-small" type="button" aria-label="Downvote question"
                         aria-pressed="@(questionVote == VoteSelection.Down ? "true" : "false")" data-vote-choice="-1"
-                        data-vote-url="@Url.Action("DownvoteQuestion", new { questionId = question.QuestionId })">Downvote</button>
+                        data-vote-url="@Url.Action("DownvoteQuestion", new { questionId = question.QuestionId })"><span aria-hidden="true">▼</span> Downvote</button>
             </div>
             <span class="thread-vote-error" role="alert" hidden>Vote could not be saved. Try again.</span>
         </div>
@@ -46,52 +47,62 @@
             }
         </div>
 
-        <div class="answers">
-            @foreach (var reply in Model.Replies)
-            {
-                var answer = reply.Answer;
-                var answerVote = answerVotes?.GetValueOrDefault(answer.AnswerId) ?? VoteSelection.None;
-                var citation = reply.Citation;
-                var kind = reply.IsHouseRule ? "house" : citation is null ? "" : "official";
-                var badge = reply.IsHouseRule ? "House rule" : citation is null ? "Player interpretation"
-                    : citation.IsMattel ? "Official rulebook cited" : "Rulebook cited";
-                <article class="card card-pad answer-card @kind" aria-label="Answer by @answer.Username">
-                    <div class="answer-head">
-                        <span class="tag @(kind.Length > 0 ? $"tag-{kind}" : "")">@badge</span>
-                        <span class="meta">@answer.Username</span>
-                    </div>
-                    @if (reply.Text.Length > 0)
-                    {
-                        <p class="reply-text">@reply.Text</p>
-                    }
-                    @if (citation is not null)
-                    {
-                        var sourceName = citation.IsMattel ? $"Mattel {question.Game.Title.ToUpperInvariant()} rulebook" : $"{question.Game.Title} rulebook";
-                        <a class="reply-source" href="@citation.Url.AbsoluteUri" target="_blank" rel="noopener noreferrer">
-                            <span>@sourceName@(citation.Page is int page ? $" · page {page}" : "")</span>
-                            <span aria-hidden="true">↗</span>
-                        </a>
-                    }
-                    <div class="thread-votes" data-thread-votes data-clear-vote-url="@Url.Action("ClearAnswerVote", new { answerId = answer.AnswerId })">
-                        <span class="meta" role="status"><span data-vote-count>@answer.UpvoteCount</span> helpful votes</span>
-                        <div class="actions">
-                            <button class="btn btn-secondary btn-small" type="button" aria-label="Upvote answer by @answer.Username"
-                                    aria-pressed="@(answerVote == VoteSelection.Up ? "true" : "false")" data-vote-choice="1"
-                                    data-vote-url="@Url.Action("UpvoteAnswer", new { answerId = answer.AnswerId })">Upvote</button>
-                            <button class="btn btn-secondary btn-small" type="button" aria-label="Downvote answer by @answer.Username"
-                                    aria-pressed="@(answerVote == VoteSelection.Down ? "true" : "false")" data-vote-choice="-1"
-                                    data-vote-url="@Url.Action("DownvoteAnswer", new { answerId = answer.AnswerId })">Downvote</button>
+        @if (replyCount == 0)
+        {
+            <div class="card card-pad empty-thread">
+                <p>No replies yet. Need a ruling mid-game? Check the @gameName rulebook below, or post an answer once you find it.</p>
+            </div>
+        }
+        else
+        {
+            <div class="answers">
+                @foreach (var reply in Model.Replies)
+                {
+                    var answer = reply.Answer;
+                    var answerVote = answerVotes?.GetValueOrDefault(answer.AnswerId) ?? VoteSelection.None;
+                    var citation = reply.Citation;
+                    var kind = reply.IsHouseRule ? "house" : citation is null ? "" : "official";
+                    var badgeIcon = reply.IsHouseRule ? "◇" : citation is not null ? "✓" : "";
+                    var badge = reply.IsHouseRule ? "House rule" : citation is null ? "Player interpretation"
+                        : citation.IsMattel ? "Official rulebook cited" : "Rulebook cited";
+                    <article class="card card-pad answer-card @kind" aria-label="Answer by @answer.Username">
+                        <div class="answer-head">
+                            <span class="tag @(kind.Length > 0 ? $"tag-{kind}" : "")">@if (badgeIcon.Length > 0) {<span aria-hidden="true">@badgeIcon</span>} @badge</span>
+                            <span class="meta">@answer.Username</span>
                         </div>
-                        <span class="thread-vote-error" role="alert" hidden>Vote could not be saved. Try again.</span>
-                    </div>
-                </article>
-            }
-        </div>
+                        @if (reply.Text.Length > 0)
+                        {
+                            <p class="reply-text">@reply.Text</p>
+                        }
+                        @if (citation is not null)
+                        {
+                            var sourceName = citation.IsMattel ? $"Mattel {gameName} rulebook" : $"{gameName} rulebook";
+                            <a class="reply-source" href="@citation.Url.AbsoluteUri" target="_blank" rel="noopener noreferrer">
+                                <span>@sourceName@(citation.Page is int page ? $" · page {page}" : "")</span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
+                        }
+                        <div class="thread-votes" data-thread-votes data-clear-vote-url="@Url.Action("ClearAnswerVote", new { answerId = answer.AnswerId })">
+                            <span class="meta" role="status"><span data-vote-count>@answer.UpvoteCount</span> helpful votes</span>
+                            <div class="actions">
+                                <button class="btn btn-secondary btn-small" type="button" aria-label="Upvote answer by @answer.Username"
+                                        aria-pressed="@(answerVote == VoteSelection.Up ? "true" : "false")" data-vote-choice="1"
+                                        data-vote-url="@Url.Action("UpvoteAnswer", new { answerId = answer.AnswerId })"><span aria-hidden="true">▲</span> Upvote</button>
+                                <button class="btn btn-secondary btn-small" type="button" aria-label="Downvote answer by @answer.Username"
+                                        aria-pressed="@(answerVote == VoteSelection.Down ? "true" : "false")" data-vote-choice="-1"
+                                        data-vote-url="@Url.Action("DownvoteAnswer", new { answerId = answer.AnswerId })"><span aria-hidden="true">▼</span> Downvote</button>
+                            </div>
+                            <span class="thread-vote-error" role="alert" hidden>Vote could not be saved. Try again.</span>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
     </section>
 
     <div class="actions thread-actions">
         <a class="source-link" href="@question.Game.RulebookUrl" target="_blank" rel="noopener noreferrer">
-            Browse the @question.Game.Title rulebook <span aria-hidden="true">↗</span>
+            Browse the @gameName rulebook <span aria-hidden="true">↗</span>
         </a>
         <a class="btn btn-primary" asp-controller="Create" asp-action="Answer" asp-route-questionId="@question.QuestionId">Post an answer</a>
     </div>
