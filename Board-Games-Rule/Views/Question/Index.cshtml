@@ -1,7 +1,10 @@
 @model AnswerThreadViewModel
+@using Board_Games_Rule.Services
 @{
     var question = Model.Question;
     var replyCount = Model.Replies.Count;
+    var questionVote = ViewData["QuestionVote"] is VoteSelection selectedVote ? selectedVote : VoteSelection.None;
+    var answerVotes = ViewData["AnswerVotes"] as IReadOnlyDictionary<int, VoteSelection>;
     ViewData["Title"] = question.Header;
 }
 
@@ -16,12 +19,14 @@
         <h1 id="thread-title">@question.Header</h1>
         <p>@question.Body</p>
         <span class="meta">Asked by @question.Username</span>
-        <div class="thread-votes" data-thread-votes>
+        <div class="thread-votes" data-thread-votes data-clear-vote-url="@Url.Action("ClearQuestionVote", new { questionId = question.QuestionId })">
             <span class="meta" role="status"><span data-vote-count>@question.UpvoteCount</span> votes</span>
             <div class="actions">
                 <button class="btn btn-secondary btn-small" type="button" aria-label="Upvote question"
+                        aria-pressed="@(questionVote == VoteSelection.Up ? "true" : "false")" data-vote-choice="1"
                         data-vote-url="@Url.Action("UpvoteQuestion", new { questionId = question.QuestionId })">Upvote</button>
                 <button class="btn btn-secondary btn-small" type="button" aria-label="Downvote question"
+                        aria-pressed="@(questionVote == VoteSelection.Down ? "true" : "false")" data-vote-choice="-1"
                         data-vote-url="@Url.Action("DownvoteQuestion", new { questionId = question.QuestionId })">Downvote</button>
             </div>
             <span class="thread-vote-error" role="alert" hidden>Vote could not be saved. Try again.</span>
@@ -45,6 +50,7 @@
             @foreach (var reply in Model.Replies)
             {
                 var answer = reply.Answer;
+                var answerVote = answerVotes?.GetValueOrDefault(answer.AnswerId) ?? VoteSelection.None;
                 var citation = reply.Citation;
                 var kind = reply.IsHouseRule ? "house" : citation is null ? "" : "official";
                 var badge = reply.IsHouseRule ? "House rule" : citation is null ? "Player interpretation"
@@ -66,12 +72,14 @@
                             <span aria-hidden="true">↗</span>
                         </a>
                     }
-                    <div class="thread-votes" data-thread-votes>
+                    <div class="thread-votes" data-thread-votes data-clear-vote-url="@Url.Action("ClearAnswerVote", new { answerId = answer.AnswerId })">
                         <span class="meta" role="status"><span data-vote-count>@answer.UpvoteCount</span> helpful votes</span>
                         <div class="actions">
                             <button class="btn btn-secondary btn-small" type="button" aria-label="Upvote answer by @answer.Username"
+                                    aria-pressed="@(answerVote == VoteSelection.Up ? "true" : "false")" data-vote-choice="1"
                                     data-vote-url="@Url.Action("UpvoteAnswer", new { answerId = answer.AnswerId })">Upvote</button>
                             <button class="btn btn-secondary btn-small" type="button" aria-label="Downvote answer by @answer.Username"
+                                    aria-pressed="@(answerVote == VoteSelection.Down ? "true" : "false")" data-vote-choice="-1"
                                     data-vote-url="@Url.Action("DownvoteAnswer", new { answerId = answer.AnswerId })">Downvote</button>
                         </div>
                         <span class="thread-vote-error" role="alert" hidden>Vote could not be saved. Try again.</span>
