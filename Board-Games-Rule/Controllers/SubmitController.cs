@@ -1,7 +1,7 @@
 ﻿using Board_Games_Rule.Data;
 using Board_Games_Rule.Models.Tables;
 using Microsoft.AspNetCore.Mvc;
-using System.Reflection.PortableExecutable;
+using Microsoft.EntityFrameworkCore;
 
 namespace Board_Games_Rule.Controllers
 {
@@ -14,16 +14,40 @@ namespace Board_Games_Rule.Controllers
             _bgrContext = bgrMainContext;
         }
 
-        public IActionResult PostAnswer(int questionId, string username, string content)
+        public IActionResult PostAnswer(int questionId, string username, string content, string? answerType = null, int? rulebookPage = null)
         {
-            Question? question = _bgrContext.Questions.Where(e => e.QuestionId == questionId).FirstOrDefault();
+            Question? question = _bgrContext.Questions
+                .Include(e => e.Game)
+                .FirstOrDefault(e => e.QuestionId == questionId);
             if (question == null) return BadRequest();
+
+            var cleanUsername = username?.Trim() ?? "";
+            var cleanContent = content?.Trim() ?? "";
+            if (cleanUsername.Length == 0 || cleanContent.Length == 0) return BadRequest();
+
+            if (string.Equals(answerType, "house", StringComparison.OrdinalIgnoreCase) &&
+                !cleanContent.StartsWith("House rule:", StringComparison.OrdinalIgnoreCase))
+            {
+                cleanContent = "House rule: " + cleanContent;
+            }
+            else if (string.Equals(answerType, "official", StringComparison.OrdinalIgnoreCase) &&
+                     !string.IsNullOrWhiteSpace(question.Game.RulebookUrl) &&
+                     !cleanContent.Contains(question.Game.RulebookUrl, StringComparison.Ordinal))
+            {
+                var citationUrl = rulebookPage is int page and > 0
+                    ? $"{question.Game.RulebookUrl}#page={page}"
+                    : question.Game.RulebookUrl;
+                cleanContent = $"{cleanContent}\n{citationUrl}";
+            }
+
+            if (cleanContent.Length > 4096)
+                cleanContent = cleanContent[..4096];
 
             Answer answer = new Answer()
             {
                 QuestionId = questionId,
-                Username = username,
-                Content = content,
+                Username = cleanUsername.Length > 32 ? cleanUsername[..32] : cleanUsername,
+                Content = cleanContent,
                 UpvoteCount = 0,
                 Question = question
             };
@@ -31,7 +55,7 @@ namespace Board_Games_Rule.Controllers
             _bgrContext.SaveChanges();
 
             // Redirect to the question
-            return RedirectToAction("Index", "Question", new {questionId=questionId});
+            return RedirectToAction("Index", "Question", new { questionId = questionId });
         }
 
         public IActionResult PostQuestion(string gameName, string username, string header, string? body)

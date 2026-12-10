@@ -1,5 +1,6 @@
 ﻿using Board_Games_Rule.Data;
 using Board_Games_Rule.Models.Tables;
+using Board_Games_Rule.Models.ViewModels;
 using Board_Games_Rule.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -25,7 +26,6 @@ namespace Board_Games_Rule.Controllers
                 .Include(e => e.Game).Include(e => e.Answers)
                 .FirstOrDefault();
             if (question == null) return NotFound();
-
             var voter = _votes.EstablishVoter(HttpContext);
             var questionVote = _votes.Read(VoteTarget.Question, questionId, voter);
             question.UpvoteCount += questionVote.Adjustment;
@@ -39,7 +39,7 @@ namespace Board_Games_Rule.Controllers
                 answerVotes.Add(answer.AnswerId, answerVote.Selection);
             }
             ViewData["AnswerVotes"] = answerVotes;
-            return View(question);
+            return View(AnswerThreadViewModel.FromQuestion(question));
         }
 
         // Accept GET for the existing prototype controls. New controls can use POST.

@@ -1,29 +1,69 @@
 ﻿@model Question
-
 @{
-	int titleSize = 45;
-	string title;
-	if (Model.Header.Length <= titleSize) title = Model.Header;
-	else title = Model.Header.Substring(titleSize) + "...?";
-	ViewData["Title"] = "Creating Answer for " + title;
+    var gameName = Model.Game.Title.Equals("Uno", StringComparison.OrdinalIgnoreCase) ? "UNO" : Model.Game.Title;
+    var isMattel = Uri.TryCreate(Model.Game.RulebookUrl, UriKind.Absolute, out var rulebookUri)
+        && rulebookUri.Host.Equals("service.mattel.com", StringComparison.OrdinalIgnoreCase);
+    var officialLabel = isMattel ? "Official rulebook" : "Rulebook citation";
+    ViewData["Title"] = "Post an answer";
 }
 
-<h3>Create Answer for @Model.Header</h3>
+<div class="answer-thread">
+    <a class="back" asp-controller="Question" asp-action="Index" asp-route-questionId="@Model.QuestionId">← Back to question</a>
+    <div class="eyebrow">@gameName / New answer</div>
+    <h1 class="page-title">Post an answer</h1>
+    <p class="lead">Replying to: <strong>@Model.Header</strong></p>
 
-<form asp-controller="Submit" asp-action="PostAnswer" method="post">
-    @Html.AntiForgeryToken()
+    <form class="card card-pad form-grid" asp-controller="Submit" asp-action="PostAnswer" method="post" data-answer-form>
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="questionId" value="@Model.QuestionId" />
 
-    <input type="hidden" name="questionId" value="@Model.QuestionId" />
+        <fieldset class="answer-type-group">
+            <legend class="label">Answer type</legend>
+            <div class="type-options">
+                <label class="type-option">
+                    <input type="radio" name="answerType" value="interpretation" checked />
+                    <span>Player interpretation</span>
+                </label>
+                <label class="type-option type-official">
+                    <input type="radio" name="answerType" value="official" />
+                    <span><span aria-hidden="true">✓</span> @officialLabel</span>
+                </label>
+                <label class="type-option type-house">
+                    <input type="radio" name="answerType" value="house" />
+                    <span><span aria-hidden="true">◇</span> House rule</span>
+                </label>
+            </div>
+            <p class="help">Let players know whether this comes from the rulebook, your own interpretation, or a table house rule.</p>
+        </fieldset>
 
-    <div class="mb-3">
-        <label for="username" class="form-label">Username</label>
-        <input id="username" name="username" type="text" class="form-control" maxlength="32" required placeholder="Enter your username" />
-    </div>
+        <div class="rulebook-page-field" data-rulebook-page-field hidden>
+            <label class="label" for="rulebookPage">Rulebook page (optional)</label>
+            <div class="page-row">
+                <input class="field page-input" id="rulebookPage" name="rulebookPage" type="number" min="1" max="999" inputmode="numeric" placeholder="e.g. 2" />
+                @if (!string.IsNullOrWhiteSpace(Model.Game.RulebookUrl))
+                {
+                    <a class="source-link" href="@Model.Game.RulebookUrl" target="_blank" rel="noopener noreferrer">
+                        Open @gameName rulebook <span aria-hidden="true">↗</span>
+                    </a>
+                }
+            </div>
+            <p class="help">We’ll link the @gameName rulebook right inside your reply.</p>
+        </div>
 
-    <div class="mb-3">
-        <label for="content" class="form-label">Answer</label>
-        <textarea id="content" name="content" class="form-control" rows="5" maxlength="4096" required placeholder="Write your rules answer..."></textarea>
-    </div>
+        <div>
+            <label class="label" for="content">Your explanation</label>
+            <textarea class="field" id="content" name="content" rows="6" maxlength="3800" required placeholder="Explain how the rule works in this situation..."></textarea>
+        </div>
 
-    <button type="submit" class="btn btn-primary">Post Answer</button>
-</form>
+        <div>
+            <label class="label" for="username">Display name</label>
+            <input class="field" id="username" name="username" type="text" maxlength="32" required placeholder="e.g. Alex R." />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Post answer</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/answer-form.js" asp-append-version="true"></script>
+}
