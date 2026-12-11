@@ -1,40 +1,131 @@
 ﻿@model Game
 
 @{
-	ViewData["Title"] = "Rate " + Model.Title;
+    ViewData["Title"] = "Rate " + Model.Title;
 }
 
-<h3>@ViewData["Title"]</h3>
+<style>
+    .rating-card {
+        width: 100%;
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        padding: 2rem;
+    }
 
-<form asp-action="PostRating" asp-controller="Submit" method="post">
-    @Html.AntiForgeryToken()
+    /* Interactive Star Rating (Pure CSS) */
+    .star-rating {
+        display: inline-flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 0.35rem;
+    }
 
-    <input type="hidden" name="gameName" value="@Model.Title" />
+        .star-rating input {
+            display: none;
+        }
 
-    <fieldset class="mb-3">
-        <legend class="form-label">Star Rating (1 to 5)</legend>
-        <div class="d-flex gap-3">
-            @for (byte star = 1; star <= 5; star++)
-            {
-                <div class="form-check">
-                    <input class="form-check-input"
-                           type="radio"
-                           name="grade"
-                           id="grade-@star"
-                           value="@star"
-                           required />
-                    <label class="form-check-label" for="grade-@star">
-                        @star @(star == 1 ? "Star" : "Stars")
-                    </label>
-                </div>
+        .star-rating label {
+            font-size: 2.25rem;
+            color: #dee2e6;
+            cursor: pointer;
+            transition: color 0.15s ease-in-out, transform 0.15s ease;
+            line-height: 1;
+        }
+
+            /* Highlight hovered and checked stars */
+            .star-rating label:hover,
+            .star-rating label:hover ~ label,
+            .star-rating input:checked ~ label {
+                color: #ffc107;
             }
+
+            .star-rating label:hover {
+                transform: scale(1.15);
+            }
+
+    .comment-box {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        border-radius: 0.75rem;
+        resize: vertical;
+        padding: 0.85rem;
+        border: 1px solid #ced4da;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+        .comment-box:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+        }
+</style>
+
+<div class="card rating-card my-4">
+    <div class="card-body p-4">
+        <div class="mb-4">
+            <h2 class="card-title fw-bold mb-1">Player Review</h2>
+            <p class="text-muted mb-0">Rating for <strong>@Model.Title</strong></p>
         </div>
-    </fieldset>
 
-    <div class="mb-3">
-        <label for="comment" class="form-label">Comment</label>
-        <textarea id="comment" name="comment" class="form-control" rows="4" required></textarea>
+        <form asp-action="PostRating" asp-controller="Submit" method="post" class="w-100">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="gameName" value="@Model.Title" />
+
+            <!-- Interactive Star Selector -->
+            <fieldset class="mb-4">
+                <legend class="form-label fw-semibold fs-6 mb-2">Your Rating</legend>
+                <div class="star-rating">
+                    @for (byte star = 5; star >= 1; star--)
+                    {
+                        <input type="radio"
+                               name="grade"
+                               id="grade-@star"
+                               value="@star"
+                               required />
+                        <label for="grade-@star" title="@star @(star == 1 ? "Star" : "Stars")">
+                            ★
+                        </label>
+                    }
+                </div>
+            </fieldset>
+
+            <br />
+
+            <!-- Full-Width Comment Area -->
+            <div class="mb-4 w-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label for="comment" class="form-label fw-semibold mb-0">Your Review</label>
+                    <small id="charCount" class="text-muted">0 / 500</small>
+                </div>
+                <textarea id="comment"
+                          name="comment"
+                          class="form-control comment-box"
+                          rows="5"
+                          maxlength="500"
+                          placeholder="What did you like or dislike about @Model.Title? How was the gameplay?"
+                          required></textarea>
+            </div>
+
+            <br />
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg rounded-3 fw-semibold">
+                    Submit Rating
+                </button>
+            </div>
+        </form>
     </div>
+</div>
 
-    <button type="submit" class="btn btn-primary">Submit Rating</button>
-</form>
+@section Scripts {
+    <script>
+        const commentInput = document.getElementById('comment');
+        const charCount = document.getElementById('charCount');
+
+        commentInput.addEventListener('input', () => {
+            charCount.textContent = `${commentInput.value.length} / 500`;
+        });
+    </script>
+}
